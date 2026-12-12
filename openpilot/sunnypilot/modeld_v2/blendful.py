@@ -39,7 +39,8 @@ class Blendful:
     self.smooth = 0.0 # smooths the correction target below .53 lat accel
     self.curvature = 0.0
 
-  def update(self, model_output: dict[str, np.ndarray], v_ego: float, active: bool, model_curvature: float, enabled: bool = True) -> float:
+  def update(self, model_output: dict[str, np.ndarray], v_ego: float, active: bool, model_curvature: float, enabled: bool = True,
+             gain: float = 1.0) -> float:
     self.l_prob = self.r_prob = 0.0
     self.model_curvature = model_curvature
     if not enabled:
@@ -52,9 +53,9 @@ class Blendful:
       self.usual_offset.initialized = False
       self.lane_width.initialized = False
       self.going_around = False
-    target = 0.0 if fading else self._target(model_output, v_ego, model_curvature)
+    target = 0.0 if fading else gain * self._target(model_output, v_ego, model_curvature)
     target = self.smooth = self.smooth + (target - self.smooth) * DT_MDL / (DT_MDL + np.interp(abs(model_curvature) * v_ego ** 2, [0.18, 0.53], [0.5, 0.0]))
-    build = 0.5 / max(v_ego, 1.0) ** 2 * DT_MDL  # jerk over 1 second
+    build = gain * 0.5 / max(v_ego, 1.0) ** 2 * DT_MDL  # jerk over 1 second
     release = (0.5 if fading else 2.0) / max(v_ego, 1.0) ** 2 * DT_MDL  # lets go fast, but past zero it builds like any other pull
     k = self.curvature
     self.curvature = float(np.clip(target, max(k - release, -build) if k > 0 else k - build, min(k + release, build) if k < 0 else k + build))
