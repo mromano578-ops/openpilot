@@ -116,13 +116,17 @@ class ModelsLayout(Widget):
                                              5, None, True, "", style.BUTTON_ACTION_WIDTH, None, True,
                                              lambda v: f"{v}%")
 
+    self.towing_toggle = toggle_item_sp(tr("Towing Mode"),
+                                        tr("Turn on while towing. Tags the drive in the log as towing and keeps Straight Smoothing off."),
+                                        param="TowingMode")
+
     self.camera_offset = option_item_sp(tr("Adjust Camera Offset"), "CameraOffset", -35, 35,
                                         tr("Virtually shift camera's perspective to move model's center to Left(+ values) or Right (- values)"),
                                         1, None, True, "", style.BUTTON_ACTION_WIDTH, None, True,
                                         lambda v: f"{v / 100:.2f} m")
 
     self.items = [self.small_model_item, self.big_model_item, self.cancel_download_item, self.download_item, self.refresh_item, self.clear_cache_item,
-                  self.blendful_toggle, self.blendful_gain, self.straight_smoothing, self.lane_turn_desire_toggle, self.lane_turn_value_control, self.lagd_toggle, self.delay_control,
+                  self.blendful_toggle, self.blendful_gain, self.straight_smoothing, self.towing_toggle, self.lane_turn_desire_toggle, self.lane_turn_value_control, self.lagd_toggle, self.delay_control,
                   self.camera_offset]
 
   def _update_lagd_description(self, lagd_toggle: bool):
