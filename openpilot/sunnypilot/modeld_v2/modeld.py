@@ -389,6 +389,8 @@ def main(demo=False):
   blendful_gain = 1.0
   straight_smoother = StraightSmoother()
   straight_smoothing = 0.0
+  towing_mode = False
+  last_tune = None
 
   while True:
     # Keep receiving frames until we are at least 1 frame ahead of previous extra frame
@@ -434,7 +436,16 @@ def main(demo=False):
       camera_offset_helper.load_offset(params)
       blendful_enabled = params.get_bool("Blendful")
       blendful_gain = float(np.clip(params.get("BlendfulGain", return_default=True), 1.0, 3.0))
-      straight_smoothing = float(np.clip(params.get("StraightSmoothing", return_default=True), 0.0, 1.0))
+      straight_smoothing_set = float(np.clip(params.get("StraightSmoothing", return_default=True), 0.0, 1.0))
+      towing_mode = params.get_bool("TowingMode")
+      # towing: smoothing is untested with a trailer, so it stays off whatever the slider says
+      straight_smoothing = 0.0 if towing_mode else straight_smoothing_set
+      # record the tuning in the drive log (logMessage) on every change and once a minute, so mid-drive slider changes are in the data
+      tune = (blendful_enabled, round(blendful_gain, 3), round(straight_smoothing_set, 3), towing_mode)
+      if tune != last_tune or sm.frame % 1200 == 0:
+        cloudlog.event("tune_settings", blendful=blendful_enabled, blendful_gain=round(blendful_gain, 3),
+                       straight_smoothing=round(straight_smoothing_set, 3), towing=towing_mode)
+        last_tune = tune
     lat_delay = model.lat_delay + model.LAT_SMOOTH_SECONDS
     if sm.updated["extrinsicsCalibration"] and sm.seen['narrowRoadCameraState'] and sm.seen['deviceState']:
       device_from_calib_euler = np.array(sm["extrinsicsCalibration"].rpyCalib, dtype=np.float32)
