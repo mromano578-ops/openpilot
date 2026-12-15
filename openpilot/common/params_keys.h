@@ -259,6 +259,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"Blendful", {PERSISTENT | BACKUP, BOOL, "0"}},
     {"BlendfulGain", {PERSISTENT | BACKUP, FLOAT, "1.0"}},
     {"StraightSmoothing", {PERSISTENT | BACKUP, FLOAT, "0.0"}},
+    {"TowingMode", {PERSISTENT | BACKUP, BOOL, "0"}},
     {"PlanplusControl", {PERSISTENT | BACKUP, FLOAT, "1.0"}},
 
     // mapd
